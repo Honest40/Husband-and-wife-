@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Couples Real Talk & Fun Game 💕</title>
+
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #fff8f0;
+    margin: 0; padding: 20px;
+    display: flex; justify-content: center;
+    min-height: 100vh;
+    align-items: center;
+    flex-direction: column;
+  }
+  #container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  h1 {
+    color: #d6336c;
+    margin-bottom: 10px;
+  }
+  .turn-indicator {
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 15px;
+    color: #6a0dad;
+  }
+  .question {
+    font-size: 20px;
+    font-weight: 600;
+    color: #4b2e83;
+    margin-bottom: 25px;
+    min-height: 80px;
+    padding: 10px 15px;
+    background: #f9e6f7;
+    border-radius: 10px;
+    user-select: none;
+  }
+  #answer-input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: 2px solid #d6336c;
+    margin-bottom: 20px;
+    resize: vertical;
+    min-height: 60px;
+    font-family: inherit;
+  }
+  #submit-btn {
+    background-color: #d6336c;
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    font-size: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  #submit-btn:hover {
+    background-color: #a31a4d;
+  }
+  #responses {
+    margin-top: 30px;
+    text-align: left;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+  .response {
+    margin-bottom: 18px;
+    padding: 10px 15px;
+    background: #f0d9f7;
+    border-radius: 10px;
+    color: #3c0a53;
+    font-style: italic;
+    line-height: 1.4;
+  }
+  #appreciation {
+    margin-top: 35px;
+    font-size: 16px;
+    color: #555;
+    font-weight: 600;
+    border-top: 2px solid #d6336c;
+    padding-top: 20px;
+  }
+  #phone-number {
+    color: #d6336c;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: all;
+    text-decoration: underline;
+  }
+  #fun-game-btn, #real-talk-btn {
+    margin-top: 20px;
+    background-color: #6a0dad;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  #fun-game-btn:hover, #real-talk-btn:hover {
+    background-color: #4a076f;
+  }
+  footer {
+    margin-top: 40px;
+    font-size: 14px;
+    color: #888;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div id="container">
+    <h1 id="title">Couples Real Talk 💕</h1>
+    <div class="turn-indicator" id="turn-indicator">Husband asks: Wife answers</div>
+    <div class="question" id="question"></div>
+    <textarea id="answer-input" placeholder="Type your honest answer here..."></textarea>
+    <button id="submit-btn">Submit Answer</button>
+
+    <div id="responses"></div>
+
+    <button id="fun-game-btn">Switch to Fun Couples Game 🎲</button>
+    <button id="real-talk-btn" style="display:none;">Switch to Real Talk Game 💬</button>
+
+    <div id="appreciation">
+      To support the developer, send Airtel Money to:<br/>
+      <span id="phone-number" title="Click to copy">0776942402</span> (Honest Bulilu)<br/>
+      <small id="copy-feedback" style="color:green; display:none;">Number copied to clipboard!</small>
+    </div>
+
+    <footer>Open hearts, open minds. Strengthen your love. ❤️</footer>
+  </div>
+
+<script>
+  // Real Talk Questions
+  const realTalkQuestions = {
+    husband: [
+      "What is one thing I do that makes you feel most loved?",
+      "What’s a dream or goal you’ve never told me about?",
+      "What’s a memory of us that always makes you smile?",
+      "How do you feel we handle disagreements?",
+      "What’s a way I can support you better in daily life?"
+    ],
+    wife: [
+      "What is one thing I do that makes you feel respected?",
+      "What’s something you wish I understood better about you?",
+      "What’s your favorite way we spend time together?",
+      "What’s one thing you admire about our relationship?",
+      "What’s a new hobby you’d like us to try together?"
+    ]
+  };
+
+  // Fun Couples "Would You Rather" Questions
+  const funGameQuestions = [
+    { q: "Would you rather cook dinner together or watch a movie cuddle?", options: ["Cook dinner", "Watch a movie"] },
+    { q: "Would you rather take a trip to the beach or the mountains?", options: ["Beach", "Mountains"] },
+    { q: "Would you rather surprise your partner with a gift or a love letter?", options: ["Gift", "Love letter"] }
+  ];
+
+  let husbandTurn = true;
+  let husbandQuestionIndex = 0;
+  let wifeQuestionIndex = 0;
+  let funGameIndex = 0;
+  let currentGame = 'realTalk';
+
+  const title = document.getElementById('title');
+  const turnIndicator = document.getElementById('turn-indicator');
+  const questionElem = document.getElementById('question');
+  const answerInput = document.getElementById('answer-input');
+  const submitBtn = document.getElementById('submit-btn');
+  const responsesDiv = document.getElementById('responses');
+  const funGameBtn = document.getElementById('fun-game-btn');
+  const realTalkBtn = document.getElementById('real-talk-btn');
+  const phoneNumberElem = document.getElementById('phone-number');
+  const copyFeedback = document.getElementById('copy-feedback');
+
+  function updateRealTalkTurn() {
+    if (husbandTurn) {
+      turnIndicator.textContent = "Husband asks: Wife answers";
+      questionElem.textContent = realTalkQuestions.husband[husbandQuestionIndex];
+      answerInput.placeholder = "Wife, type your honest answer here...";
+    } else {
+      turnIndicator.textContent = "Wife asks: Husband answers";
+      questionElem.textContent = realTalkQuestions.wife[wifeQuestionIndex];
+      answerInput.placeholder = "Husband, type your honest answer here...";
+    }
+    answerInput.value = '';
+  }
+
+  function addResponse(whoAsked, question, answer) {
+    const div = document.createElement('div');
+    div.className = 'response';
+    div.innerHTML = `<strong>${whoAsked} asked:</strong> <em>"${question}"</em><br/><strong>Answer:</strong> ${answer}`;
+    responsesDiv.appendChild(div);
+    responsesDiv.scrollTop = responsesDiv.scrollHeight;
+  }
+
+  function updateFunGameQuestion() {
+    const current = funGameQuestions[funGameIndex];
+    turnIndicator.textContent = "Fun Game: Choose your preference!";
+    questionElem.innerHTML = `<strong>${current.q}</strong>`;
+    answerInput.style.display = 'none';
+    submitBtn.style.display = 'none';
+
+    const oldOptions = document.getElementById('fun-options');
+    if (oldOptions) oldOptions.remove();
+
+    const optionsDiv = document.createElement('div');
+    optionsDiv.id = 'fun-options';
+    optionsDiv.style.marginBottom = '20px';
+
+    current.options.forEach(option => {
+      const btn = document.createElement('button');
+      btn.textContent = option;
+      btn.style.margin = '0 10px 10px 0';
+      btn.style.padding = '12px 25px';
+      btn.style.borderRadius = '10px';
+      btn.style.border = '2px solid #6a0dad';
+      btn.style.background = 'white';
+      btn.style.color = '#6a0dad';
+      btn.style.cursor = 'pointer';
+      btn.style.fontSize = '16px';
+      btn.addEventListener('click', () => {
+        addFunGameResponse(option);
+      });
+      btn.onmouseover = () => {
+        btn.style.background = '#6a0dad';
+        btn.style.color = 'white';
+      }
+      btn.onmouseout = () => {
+        btn.style.background = 'white';
+        btn.style.color = '#6a0dad';
+      }
+      optionsDiv.appendChild(btn);
+    });
+
+    questionElem.after(optionsDiv);
+  }
+
+  function addFunGameResponse(choice) {
+    const div = document.createElement('div');
+    div.className = 'response';
+    div.innerHTML = `<strong>Fun Game choice:</strong> ${choice}`;
+    responsesDiv.appendChild(div);
+    responsesDiv.scrollTop = responsesDiv.scrollHeight;
+
+    funGameIndex++;
+    if (funGameIndex >= funGameQuestions.length) funGameIndex = 0;
+    updateFunGameQuestion();
+  }
+
+  submitBtn.addEventListener('click', () => {
+    if (currentGame !== 'realTalk') return;
+    const answer = answerInput.value.trim();
+    if (answer === '') {
+      alert('Please type your answer before submitting!');
+      return;
+    }
+
+    if (husbandTurn) {
+      addResponse('Husband', realTalkQuestions.husband[husbandQuestionIndex], answer);
+      husbandQuestionIndex = (husbandQuestionIndex + 1) % realTalkQuestions.husband.length;
+    } else {
+      addResponse('Wife', realTalkQuestions.wife[wifeQuestionIndex], answer);
+      wifeQuestionIndex = (wifeQuestionIndex + 1) % realTalkQuestions.wife.length;
+    }
+
+    husbandTurn = !husbandTurn;
+    updateRealTalkTurn();
+  });
+
+  funGameBtn.addEventListener('click', () => {
+    currentGame = 'funGame';
+    title.textContent = "Fun Couples Game 🎲";
+    funGameBtn.style.display = 'none';
+    realTalkBtn.style.display = 'inline-block';
+    responsesDiv.innerHTML = '';
+    funGameIndex = 0;
+    updateFunGameQuestion();
+  });
+
+  realTalkBtn.addEventListener('click', () => {
+    currentGame = 'realTalk';
+    title.textContent = "Couples Real Talk 💕";
+    const oldOptions = document.getElementById('fun-options');
+    if (oldOptions) oldOptions.remove();
+    funGameBtn.style.display = 'inline-block';
+    realTalkBtn.style.display = 'none';
+    responsesDiv.innerHTML = '';
+    husbandTurn = true;
+    husbandQuestionIndex = 0;
+    wifeQuestionIndex = 0;
+    answerInput.style.display = 'block';
+    submitBtn.style.display = 'inline-block';
+    updateRealTalkTurn();
+  });
+
+  phoneNumberElem.addEventListener('click', () => {
+    const number = phoneNumberElem.textContent.trim();
+    navigator.clipboard.writeText(number).then(() => {
+      copyFeedback.style.display = 'inline';
+      setTimeout(() => { copyFeedback.style.display = 'none'; }, 2000);
+    });
+  });
+
+  updateRealTalkTurn();
+</script>
+</body>
+</html>
